@@ -36,4 +36,16 @@ p.hits.forEach(i=>a[Math.floor(i/N)][i%N]=-1);for(let[i,t]of p.creations)a[Math.
 let c=collapse(a).board;let idx=g.powerIndex(c,POWER.ALL);
 assert(idx>=0);assert.equal(specialPlan(c,idx).hits.size,N*N);
 for(let i=0;i<50;i++){b=g.makeBoard();assert.equal(matches(b).size,0);const h=g.findMove(b);assert(h);assert(matches(rotated(b,h.axis,h.index,h.shift)).size>=3);}
+// Tutorial guidance: any single wrong slide has a route back to the mission.
+for(const [layout,wanted] of [[g.makeRainbowBoard(),POWER.ALL],[g.makeEasyBoard(),POWER.CROSS]])
+ for(const axis of ['x','y'])for(let index=0;index<N;index++)for(const shift of [1,-1,2,-2,3,-3]){
+  b=rotated(layout,axis,index,shift);if(matches(b).size)continue;
+  let s=g.pushSlide([],axis,index,shift),u=g.undoSlide(s);
+  assert(Math.abs(u.shift)<=3);assert.deepEqual(rotated(b,u.axis,u.index,u.shift),layout);
+  assert.deepEqual(g.pushSlide(s,u.axis,u.index,u.shift),[]);
+  const h=g.findPowerRoute(b,wanted);assert(h);a=rotated(b,h.axis,h.index,h.shift);
+  if(h.steps===2){assert.equal(matches(a).size,0);const f=g.findPowerMove(a,wanted);assert(f);a=rotated(a,f.axis,f.index,f.shift)}
+  assert([...planMatches(a).creations.values()].some(t=>power(t)===wanted));
+ }
+assert.equal(g.undoSlide([]),null);
 console.log('All Sugar Loop gameplay tests passed.');

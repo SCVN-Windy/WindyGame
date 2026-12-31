@@ -27,12 +27,12 @@ Tiếp tục phát triển một game match-3 chủ đề kẹo có nhận diệ
 1. **Ghép 5 · Cầu vồng** (mặc định): 8 lượt; layout cố định. Kéo hàng thứ tư sang phải 1 ô để ghép đúng 5 viên vàng theo cột thứ tư (5 ô liên tiếp). Sau đó chạm rainbow vừa tạo để nổ toàn bàn. Hai nhiệm vụ: ghép 5 và kích hoạt.
 2. **Ghép T/L**: 8 lượt; layout cố định. Kéo hàng thứ tư sang phải 1 ô ra hình L, hoặc 2 ô ra T. Chạm cross để nổ đồng thời hàng/cột. Hai nhiệm vụ: tạo và kích hoạt.
 3. **Màn thường**: layout ngẫu nhiên, 24 lượt, mục tiêu 2500 điểm. Bàn bắt đầu không có match tự động và luôn có nước đi. Có gợi ý, xáo bảng một lần và chơi lại.
-- Mỗi mode reset khi chuyển tab. Hint ưu tiên special theo nhiệm vụ. Trong tutorial, nút xáo bảng đưa về layout mẫu.
+- Mỗi mode reset khi chuyển tab; nếu ván đã đi ít nhất một lượt thì hỏi xác nhận trước. Trong tutorial, sau mỗi nước chưa đúng game tự chỉ đường quay lại nhiệm vụ (lượt vẫn tính như thường); Hint dùng cùng logic này. Trong tutorial, nút xáo bảng đưa về layout mẫu.
 - Bố cục responsive desktop/mobile, có touch/pointer, bàn phím: phím mũi tên chọn ô, Shift + mũi tên trượt một ô, Enter/Space kích hoạt special được chọn.
 
 ### Kiến trúc source
 - `src/index.html`: HUD, mode selector, canvas, trạng thái, nút điều khiển, dialog, giải thích special.
-- `src/style.css`: theme tím đậm / mint, các thành phần giao diện, responsive.
+- `src/style.css`: theme tím đậm / mint, các thành phần giao diện, responsive. Khối cuối file giữ HUD, bàn kẹo và nút trong một màn hình: `.board-slot` lấy phần chiều cao còn lại.
 - `src/candy-art.js`: ảnh 6 viên kẹo, 3 dải kem đặc biệt và kẹo cầu vồng (WebP dạng data URI).
 - `src/game.js`: logic thuần và giao diện Canvas. Mã tile là số: màu = t % 6, power = floor(t / 6); -1 là ô trống. POWER NONE=0, H=1, V=2, ALL=3, CROSS=4.
 - Các hàm thuần xuất qua module.exports cho test: matches, matchRuns, planMatches, specialPlan, rotated, findMove, makeBoard, collapse, makeEasyBoard, makeRainbowBoard, findCrossMove, findRainbowMove, powerIndex.

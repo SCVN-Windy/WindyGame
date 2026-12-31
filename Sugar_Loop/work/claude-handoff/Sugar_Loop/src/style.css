@@ -13,3 +13,43 @@ main{display:grid;grid-template-columns:minmax(0,560px) minmax(0,330px);gap:56px
 .mode-switch{display:flex;gap:6px;padding:4px;background:#17142e9c;border:1px solid #ffffff26;border-radius:14px;margin-bottom:13px}.mode-switch button{flex:1;border-radius:10px;background:transparent;padding:9px 6px;font-size:13px;font-weight:800;color:#bbb1dc}.mode-switch button[aria-pressed=true]{background:linear-gradient(130deg,#8af4d2,#52c8be);box-shadow:0 3px 0 #246e6d;color:#153646}.mission{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:4px 0 10px;padding:8px 11px;background:#211d42;border:1px solid #ffffff16;border-radius:12px}.mission[hidden]{display:none}.mission-title{font-size:12px;font-weight:850;color:#e6dbfc;margin-right:auto}.mission-step{display:flex;gap:5px;align-items:center;font-size:12px;font-weight:750;color:#c6badf}.mission-step i{font-style:normal;height:17px;width:17px;border:1px solid #ffffff3b;border-radius:6px;display:grid;place-items:center;color:transparent;font-size:11px}.mission-step.done{color:#9cf9d6}.mission-step.done i{color:#132c32;background:#86f4d2;border-color:#86f4d2}.level{margin-bottom:9px}.goal-line{margin-bottom:7px}.mission-step+.mission-step{margin-left:5px}@media(max-width:420px){.mission-title{font-size:11px}.mission-step{font-size:11px}.mission{padding:7px 8px;gap:5px}.mode-switch button{padding:7px;font-size:12px}}
 
 .mode-switch button{min-width:0;white-space:normal;line-height:1.25}.target-stat strong{white-space:nowrap}@media(max-width:420px){.mode-switch button{font-size:11px}.target-stat strong{font-size:23px}}
+
+
+/* The whole play area (HUD, board, status, tools) fits one screen: the board takes the height that is left. */
+:root{--pad-top:28px;--head-h:52px;--head-gap:32px}
+.shell{padding-top:var(--pad-top)}header{height:var(--head-h);margin-bottom:var(--head-gap)}
+main{align-items:start}
+.game-area{container-type:inline-size;display:flex;flex-direction:column;height:calc(100vh - var(--pad-top) - var(--head-h) - var(--head-gap) - 12px);height:calc(100dvh - var(--pad-top) - var(--head-h) - var(--head-gap) - 12px);max-height:920px}
+.game-area>*{flex:none}
+.game-area>.board-slot{flex:1 1 0;min-height:230px;max-height:100cqw;container-type:size}
+.board-wrap{width:100%;width:min(100cqw,100cqh);margin:0 auto}
+.status{height:44px;min-height:0;padding:2px 6px;line-height:1.3;margin-top:4px}
+@media(max-width:850px){:root{--pad-top:16px;--head-h:46px;--head-gap:16px}}
+@media(max-width:420px){:root{--pad-top:12px;--head-h:44px;--head-gap:12px}}
+@media(max-height:920px){
+ :root{--pad-top:12px;--head-h:44px;--head-gap:12px}
+ .logo{width:40px;height:40px;border-radius:13px}.brand{font-size:23px}.brand small{margin-top:6px}
+ .level{display:none}.mode-switch{margin-bottom:9px}
+ .stat{padding:6px 8px}.stat strong{font-size:25px;margin-top:0}
+ .goal-line{margin:9px 6px 8px}.mission{margin:9px 0 8px;padding:6px 10px}
+ /* The two mission checkboxes already show the tutorial progress. */
+ .game-area:has(.mission:not([hidden])) .goal-line{display:none}
+}
+@media(max-height:700px){
+ .mode-switch{margin-bottom:7px}.mode-switch button{padding:6px 4px}
+ .stat{padding:4px 6px}.stat strong{font-size:21px}.mission{margin:8px 0 6px;padding:5px 9px}
+ .status{height:38px;margin-top:2px}.tool-btn{padding:6px 7px}
+}
+/* Phone held sideways: board on the left, controls on the right. */
+@media(orientation:landscape) and (max-height:560px){
+ :root{--pad-top:8px;--board:calc(100dvh - 16px)}
+ .shell{position:relative;max-width:900px;padding-inline:max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-right))}
+ header{position:absolute;top:8px;left:calc(max(12px,env(safe-area-inset-left)) + var(--board) + 14px);right:max(12px,env(safe-area-inset-right));height:40px;margin:0}
+ main{grid-template-columns:minmax(0,1fr)}
+ .game-area{display:grid;grid-template-columns:var(--board) minmax(0,1fr);grid-template-rows:repeat(6,auto) minmax(0,1fr);column-gap:14px;height:var(--board)}
+ .game-area>.board-slot{grid-column:1;grid-row:1/8;min-height:0;max-height:none}
+ .game-area>:not(.board-slot){grid-column:2}
+ .mode-switch{margin-top:46px}.board-wrap{padding:17px}.brand small{display:none}.brand{font-size:20px}
+ .tools{gap:6px}.tool-icon{display:none}.tool-btn{justify-content:center;text-align:center;font-size:13px;min-height:44px}
+}
+@media(max-width:365px){.tools{gap:6px}.tool-icon{display:none}.tool-btn{justify-content:center;text-align:center}}

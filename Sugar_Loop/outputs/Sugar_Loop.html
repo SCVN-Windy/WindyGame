@@ -14,6 +14,46 @@ main{display:grid;grid-template-columns:minmax(0,560px) minmax(0,330px);gap:56px
 .mode-switch{display:flex;gap:6px;padding:4px;background:#17142e9c;border:1px solid #ffffff26;border-radius:14px;margin-bottom:13px}.mode-switch button{flex:1;border-radius:10px;background:transparent;padding:9px 6px;font-size:13px;font-weight:800;color:#bbb1dc}.mode-switch button[aria-pressed=true]{background:linear-gradient(130deg,#8af4d2,#52c8be);box-shadow:0 3px 0 #246e6d;color:#153646}.mission{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:4px 0 10px;padding:8px 11px;background:#211d42;border:1px solid #ffffff16;border-radius:12px}.mission[hidden]{display:none}.mission-title{font-size:12px;font-weight:850;color:#e6dbfc;margin-right:auto}.mission-step{display:flex;gap:5px;align-items:center;font-size:12px;font-weight:750;color:#c6badf}.mission-step i{font-style:normal;height:17px;width:17px;border:1px solid #ffffff3b;border-radius:6px;display:grid;place-items:center;color:transparent;font-size:11px}.mission-step.done{color:#9cf9d6}.mission-step.done i{color:#132c32;background:#86f4d2;border-color:#86f4d2}.level{margin-bottom:9px}.goal-line{margin-bottom:7px}.mission-step+.mission-step{margin-left:5px}@media(max-width:420px){.mission-title{font-size:11px}.mission-step{font-size:11px}.mission{padding:7px 8px;gap:5px}.mode-switch button{padding:7px;font-size:12px}}
 
 .mode-switch button{min-width:0;white-space:normal;line-height:1.25}.target-stat strong{white-space:nowrap}@media(max-width:420px){.mode-switch button{font-size:11px}.target-stat strong{font-size:23px}}
+
+
+/* The whole play area (HUD, board, status, tools) fits one screen: the board takes the height that is left. */
+:root{--pad-top:28px;--head-h:52px;--head-gap:32px}
+.shell{padding-top:var(--pad-top)}header{height:var(--head-h);margin-bottom:var(--head-gap)}
+main{align-items:start}
+.game-area{container-type:inline-size;display:flex;flex-direction:column;height:calc(100vh - var(--pad-top) - var(--head-h) - var(--head-gap) - 12px);height:calc(100dvh - var(--pad-top) - var(--head-h) - var(--head-gap) - 12px);max-height:920px}
+.game-area>*{flex:none}
+.game-area>.board-slot{flex:1 1 0;min-height:230px;max-height:100cqw;container-type:size}
+.board-wrap{width:100%;width:min(100cqw,100cqh);margin:0 auto}
+.status{height:44px;min-height:0;padding:2px 6px;line-height:1.3;margin-top:4px}
+@media(max-width:850px){:root{--pad-top:16px;--head-h:46px;--head-gap:16px}}
+@media(max-width:420px){:root{--pad-top:12px;--head-h:44px;--head-gap:12px}}
+@media(max-height:920px){
+ :root{--pad-top:12px;--head-h:44px;--head-gap:12px}
+ .logo{width:40px;height:40px;border-radius:13px}.brand{font-size:23px}.brand small{margin-top:6px}
+ .level{display:none}.mode-switch{margin-bottom:9px}
+ .stat{padding:6px 8px}.stat strong{font-size:25px;margin-top:0}
+ .goal-line{margin:9px 6px 8px}.mission{margin:9px 0 8px;padding:6px 10px}
+ /* The two mission checkboxes already show the tutorial progress. */
+ .game-area:has(.mission:not([hidden])) .goal-line{display:none}
+}
+@media(max-height:700px){
+ .mode-switch{margin-bottom:7px}.mode-switch button{padding:6px 4px}
+ .stat{padding:4px 6px}.stat strong{font-size:21px}.mission{margin:8px 0 6px;padding:5px 9px}
+ .status{height:38px;margin-top:2px}.tool-btn{padding:6px 7px}
+}
+/* Phone held sideways: board on the left, controls on the right. */
+@media(orientation:landscape) and (max-height:560px){
+ :root{--pad-top:8px;--board:calc(100dvh - 16px)}
+ .shell{position:relative;max-width:900px;padding-inline:max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-right))}
+ header{position:absolute;top:8px;left:calc(max(12px,env(safe-area-inset-left)) + var(--board) + 14px);right:max(12px,env(safe-area-inset-right));height:40px;margin:0}
+ main{grid-template-columns:minmax(0,1fr)}
+ .game-area{display:grid;grid-template-columns:var(--board) minmax(0,1fr);grid-template-rows:repeat(6,auto) minmax(0,1fr);column-gap:14px;height:var(--board)}
+ .game-area>.board-slot{grid-column:1;grid-row:1/8;min-height:0;max-height:none}
+ .game-area>:not(.board-slot){grid-column:2}
+ .mode-switch{margin-top:46px}.board-wrap{padding:17px}.brand small{display:none}.brand{font-size:20px}
+ .tools{gap:6px}.tool-icon{display:none}.tool-btn{justify-content:center;text-align:center;font-size:13px;min-height:44px}
+}
+@media(max-width:365px){.tools{gap:6px}.tool-icon{display:none}.tool-btn{justify-content:center;text-align:center}}
 </style></head>
 <body>
 <div class="shell">
@@ -25,7 +65,7 @@ main{display:grid;grid-template-columns:minmax(0,560px) minmax(0,330px);gap:56px
 <div class="stats"><div class="stat"><span>ĐIỂM</span><strong id="score">0</strong></div><div class="stat target-stat"><span id="targetLabel">NHIỆM VỤ</span><strong id="targetValue">5 KẸO</strong></div><div class="stat moves"><span>LƯỢT CÒN</span><strong id="moves">8</strong></div></div>
 <div class="goal-line"><div id="progress" class="progress" role="progressbar" aria-label="Tiến độ điểm" aria-valuemin="0" aria-valuemax="2500" aria-valuenow="0"><div id="bar"></div></div><span id="percent">0/2</span></div>
 <div id="mission" class="mission"><span class="mission-title">Nhiệm vụ</span><div id="stepCreate" role="checkbox" aria-checked="false" class="mission-step"><i>✓</i><span id="stepCreateText">Ghép 5 viên</span></div><div id="stepBlast" role="checkbox" aria-checked="false" class="mission-step"><i>✓</i><span id="stepBlastText">Nổ toàn bàn</span></div></div>
-<div class="board-wrap"><div class="rail rail-top"><span>⇄</span><span>⇄</span><span>⇄</span></div><div class="rail rail-left"><span>↕</span><span>↕</span><span>↕</span></div><canvas id="board" width="700" height="700" aria-label="Bàn kẹo 7 nhân 7. Chạm và kéo hàng hoặc cột." tabindex="0"></canvas><div class="rail rail-right"><span>↕</span><span>↕</span><span>↕</span></div><div class="rail rail-bottom"><span>⇄</span><span>⇄</span><span>⇄</span></div><div id="combo" aria-live="polite"></div></div>
+<div class="board-slot"><div class="board-wrap"><div class="rail rail-top"><span>⇄</span><span>⇄</span><span>⇄</span></div><div class="rail rail-left"><span>↕</span><span>↕</span><span>↕</span></div><canvas id="board" width="700" height="700" aria-label="Bàn kẹo 7 nhân 7. Chạm và kéo hàng hoặc cột." tabindex="0"></canvas><div class="rail rail-right"><span>↕</span><span>↕</span><span>↕</span></div><div class="rail rail-bottom"><span>⇄</span><span>⇄</span><span>⇄</span></div><div id="combo" aria-live="polite"></div></div></div>
 <div class="status" id="status" aria-live="polite">Kéo hàng 4 sang phải 1 ô để ghép 5 viên vàng ở cột 4.</div>
 <div class="tools"><button id="hint" class="tool-btn"><span class="tool-icon hint-icon">✦</span><span>Gợi ý<small>Miễn phí</small></span></button><button id="shuffle" class="tool-btn"><span class="tool-icon shuffle-icon">⤨</span><span>Xáo bảng<small id="shuffleCount">1 lần</small></span></button><button id="reset" class="tool-btn"><span class="tool-icon reset-icon">↻</span><span>Chơi lại<small id="resetName">Màn dễ</small></span></button></div>
 </section>
@@ -164,6 +204,26 @@ function findPowerMove(b,wanted){
  }
  return null;
 }
+// First slide of the shortest route (one or two slides) to a wanted special. Only follows first slides
+// that match nothing, because a match refills the board with random candies.
+function findPowerRoute(b,wanted){
+ const direct=findPowerMove(b,wanted);if(direct)return {...direct,steps:1};
+ for(let shift of [1,-1,2,-2,3,-3])for(let axis of ['x','y'])for(let index=0;index<N;index++){
+  const next=rotated(b,axis,index,shift);
+  if(!matchRuns(next).length&&findPowerMove(next,wanted))return {axis,index,shift,largest:0,steps:2};
+ }
+ return null;
+}
+// Unmatched slides since the tutorial layout, so a wrong slide can be guided back. Opposite slides cancel out.
+function pushSlide(list,axis,index,shift){
+ const last=list[list.length-1];
+ if(!last||last.axis!==axis||last.index!==index)return [...list,{axis,index,shift:mod(shift)}];
+ const total=mod(last.shift+shift);return total?[...list.slice(0,-1),{axis,index,shift:total}]:list.slice(0,-1);
+}
+function undoSlide(list){
+ const last=list[list.length-1];if(!last)return null;
+ return {axis:last.axis,index:last.index,shift:last.shift>N/2?N-last.shift:-last.shift,largest:0,undo:true};
+}
 function findCrossMove(b){return findPowerMove(b,POWER.CROSS)}
 function findRainbowMove(b){return findPowerMove(b,POWER.ALL)}
 function powerIndex(b,wanted){return b.flat().findIndex(t=>power(t)===wanted)}
@@ -188,11 +248,12 @@ function collapse(b){
  }
  return {board:out,moves};
 }
-if(typeof module!=='undefined') module.exports={N,POWER,color,power,makeSpecial,matches,matchRuns,planMatches,specialPlan,specialIndex,rotated,findMove,makeBoard,collapse,makeEasyBoard,findCrossMove,crossIndex,makeRainbowBoard,findRainbowMove,powerIndex};
+if(typeof module!=='undefined') module.exports={N,POWER,color,power,makeSpecial,matches,matchRuns,planMatches,specialPlan,specialIndex,rotated,findMove,makeBoard,collapse,makeEasyBoard,findCrossMove,crossIndex,makeRainbowBoard,findRainbowMove,powerIndex,findPowerMove,findPowerRoute,pushSlide,undoSlide};
 if(typeof document!=='undefined'){
 const $=id=>document.getElementById(id),canvas=$('board'),ctx=canvas.getContext('2d'),wrap=document.querySelector('.board-wrap');
 let gameMode='rainbow',trainingMade=false,trainingBlasted=false;
 let board=makeRainbowBoard(),score=0,movesLeft=EASY_MOVES,shuffles=1,busy=false,ended=false,drag=null,guide={axis:'x',index:3,shift:1,targetPower:POWER.ALL},sel=null,audioOn=false,audio,comboTimer,run=0;
+let slides=[]; // null once a match has changed the tutorial board
 const isTraining=()=>gameMode!=='classic';
 const isRainbow=()=>gameMode==='rainbow';
 const wantedPower=()=>isRainbow()?POWER.ALL:POWER.CROSS;
@@ -335,14 +396,14 @@ function beep(freq=440,duration=.08){
 function combo(s){clearTimeout(comboTimer);$('combo').textContent=s;$('combo').classList.add('show');comboTimer=setTimeout(()=>$('combo').classList.remove('show'),700)}
 function tween(ms,fn){return new Promise(resolve=>{const start=performance.now();function step(t){let p=Math.min(1,(t-start)/ms);fn(p);if(p<1)requestAnimationFrame(step);else resolve()}requestAnimationFrame(step)})}
 function rail(axis){wrap.classList.toggle('horiz',axis==='x');wrap.classList.toggle('vert',axis==='y')}
-function openModal(title,text,mark,action,close=true){$('modalTitle').textContent=title;$('modalText').textContent=text;$('modalMark').textContent=mark;$('modalAction').textContent=action.label;$('modalAction').onclick=()=>{$('modal').close();action.fn?.()};$('modalClose').style.display=close?'inline-block':'none';if(!$('modal').open)$('modal').showModal()}
+function openModal(title,text,mark,action,close='Đóng'){$('modalClose').textContent=close;$('modalTitle').textContent=title;$('modalText').textContent=text;$('modalMark').textContent=mark;$('modalAction').textContent=action.label;$('modalAction').onclick=()=>{$('modal').close();action.fn?.()};if(!$('modal').open)$('modal').showModal()}
 function endGame(won){
  ended=true;update();
  let message;
  if(isRainbow())message=won?'Bạn đã ghép 5 viên cùng màu và kích hoạt kẹo cầu vồng, phá hủy toàn bộ 49 ô!':'Chưa hoàn thành nhiệm vụ. Kéo hàng 4 sang phải 1 ô để ghép 5 viên vàng, sau đó chạm vào kẹo cầu vồng.';
  else if(isTraining())message=won?'Bạn đã tạo và kích hoạt kẹo chữ T/L thành công! Thử lại để ghép hình còn lại.':'Bạn chưa hoàn thành nhiệm vụ. Kéo hàng 4 sang phải 1 ô để tạo L hoặc 2 ô để tạo T.';
  else message=won?'Bạn đã đạt mục tiêu '+score.toLocaleString('vi-VN')+' điểm.':'Bạn đạt '+score.toLocaleString('vi-VN')+' / '+GOAL.toLocaleString('vi-VN')+' điểm. Thử thêm lần nữa nhé!';
- openModal(won?'Tuyệt vời!':'Hết lượt rồi!',message,won?'★':'↻',{label:'Chơi lại',fn:reset},true)
+ openModal(won?'Tuyệt vời!':'Hết lượt rồi!',message,won?'★':'↻',{label:'Chơi lại',fn:reset})
 }
 async function resolveMatches(preferred=-1,initialPlan=null){
  let chain=0,plan=initialPlan||planMatches(board,preferred);
@@ -368,7 +429,7 @@ async function resolveMatches(preferred=-1,initialPlan=null){
  if(!chain)showStatus('Chưa có chuỗi 3 viên. Hãy thử cách khác!');
  return chain;
 }
-function finishTurn(){
+function finishTurn(matched){
  const easy=isTraining();
  if(easy?trainingMade&&trainingBlasted:score>=GOAL){busy=false;endGame(true);return}
  if(movesLeft===0){busy=false;endGame(false);return}
@@ -376,14 +437,14 @@ function finishTurn(){
   const i=powerIndex(board,wantedPower());
   if(i>=0){sel={r:Math.floor(i/N),c:i%N};showStatus(isRainbow()?'Đã tạo kẹo cầu vồng! Chạm vào kẹo sáng viền để nổ toàn bàn.':'Đã tạo kẹo chữ thập! Chạm vào kẹo sáng viền để nổ.');render()}
  }else if(!findMove(board)&&specialIndex(board)<0){
-  board=easy?trainingBoard():makeBoard();showStatus('Không còn nước đi — tự động làm mới bàn!');render()
- }
+  board=easy?trainingBoard():makeBoard();slides=[];showStatus('Không còn nước đi — tự động làm mới bàn!');render()
+ }else if(easy)trainingGuide(matched?'Chưa đúng nhiệm vụ. ':'Chưa ghép được. ');
  busy=false;update();
 }
 async function activateSpecial(r,c){
  if(busy||ended||!power(board[r][c]))return;
  guide=null;sel=null;drag=null;canvas.classList.remove('dragging');rail(null);busy=true;movesLeft--;update();render();
- await resolveMatches(-1,specialPlan(board,r*N+c));finishTurn();
+ slides=null;await resolveMatches(-1,specialPlan(board,r*N+c));finishTurn(true);
 }
 async function commitSlide(axis,index,delta,origin=sel){
  if(busy||ended)return;
@@ -395,7 +456,7 @@ async function commitSlide(axis,index,delta,origin=sel){
  await tween(120,p=>render({slide:{axis,index,delta:delta+(shift*C-delta)*(1-Math.pow(1-p,3))}}));
  board=rotated(board,axis,index,shift);movesLeft--;rail(null);beep(300);render();update();
  let preferred=origin?(axis==='x'?origin.r*N+mod(origin.c+shift):mod(origin.r+shift)*N+origin.c):-1;
- await resolveMatches(preferred);finishTurn();
+ const matched=await resolveMatches(preferred)>0;slides=matched||!slides?null:pushSlide(slides,axis,index,shift);finishTurn(matched);
 }
 function pointerPos(e){let rect=canvas.getBoundingClientRect();return{x:(e.clientX-rect.left)*W/rect.width,y:(e.clientY-rect.top)*W/rect.height}}
 canvas.addEventListener('pointerdown',e=>{
@@ -425,34 +486,47 @@ function easyStartHint(){
  showStatus(isRainbow()?'Kéo hàng 4 sang phải 1 ô để ghép 5 viên vàng ở cột 4.':'Kéo hàng 4 sang phải 1 ô để ghép L, hoặc 2 ô để ghép T.');
  render()
 }
-$('hint').onclick=()=>{
+const moveText=g=>(g.axis==='x'?'hàng ':'cột ')+(g.index+1)+' '+(g.axis==='x'?(g.shift>0?'sang phải':'sang trái'):(g.shift>0?'xuống':'lên'))+' '+Math.abs(g.shift)+' ô';
+// Tutorial help always leads back to the mission: tap the special, finish it, undo a wrong slide, or restore the sample board.
+function trainingGuide(prefix=''){
  sel=null;guide=null;
- if(isTraining()){
-  const i=powerIndex(board,wantedPower());
-  if(i>=0){sel={r:Math.floor(i/N),c:i%N};showStatus(isRainbow()?'Chạm kẹo cầu vồng đang sáng viền để nổ toàn bàn!':'Chạm kẹo chữ thập đang sáng viền để kích hoạt!');render();return}
-  if(JSON.stringify(board)===JSON.stringify(trainingLayout())){easyStartHint();return}
-  guide=findPowerMove(board,wantedPower());
- }
- guide??=findMove(board);
+ const i=powerIndex(board,wantedPower());
+ if(i>=0){sel={r:Math.floor(i/N),c:i%N};showStatus(isRainbow()?'Chạm kẹo cầu vồng đang sáng viền để nổ toàn bàn!':'Chạm kẹo chữ thập đang sáng viền để kích hoạt!');render();return}
+ if(JSON.stringify(board)===JSON.stringify(trainingLayout())){easyStartHint();return}
+ const goal=isRainbow()?'tạo kẹo cầu vồng':'tạo kẹo chữ T/L';
+ guide=slides?.length===1?undoSlide(slides):findPowerRoute(board,wantedPower())||undoSlide(slides||[]);
+ if(guide)showStatus(prefix+'Kéo '+moveText(guide)+(guide.undo?' để về chỗ cũ.':guide.steps===2?' (bước 1/2) để '+goal+'.':' để '+goal+'!'));
+ else if(shuffles)showStatus(prefix+'Bấm Xáo bảng để về bàn mẫu.');
+ else{guide=findMove(board);if(guide)showStatus(prefix+'Kéo '+moveText(guide)+' để ghép và đổi kẹo mới.')}
+ render();
+}
+$('hint').onclick=()=>{
+ if(isTraining()){trainingGuide();if(guide){rail(guide.axis);setTimeout(()=>{if(!drag&&!busy)rail(null)},1200)}return}
+ sel=null;guide=null;
+ guide=findMove(board);
  if(guide){
-  const x=guide.axis==='x',s=guide.shift;
-  showStatus('Gợi ý: kéo '+(x?'hàng ':'cột ')+(guide.index+1)+' '+(x?(s>0?'sang phải':'sang trái'):(s>0?'xuống':'lên'))+' '+Math.abs(s)+' ô'+(guide.targetPower===POWER.ALL?' · tạo kẹo cầu vồng!':guide.targetPower===POWER.CROSS?' · tạo kẹo chữ T/L!':guide.largest>=4?' · tạo kẹo đặc biệt!':'.'));
+  showStatus('Gợi ý: kéo '+moveText(guide)+(guide.largest>=4?' · tạo kẹo đặc biệt!':'.'));
   render();rail(guide.axis);setTimeout(()=>{if(!drag&&!busy)rail(null)},1200)
  }else{let i=specialIndex(board);if(i>=0){sel={r:Math.floor(i/N),c:i%N};showStatus('Chạm kẹo đặc biệt được đánh dấu để kích hoạt!');render()}}
 };
 $('shuffle').onclick=()=>{
- if(busy||!shuffles||ended)return;shuffles--;guide=null;sel=null;
+ if(busy||!shuffles||ended)return;shuffles--;guide=null;sel=null;slides=[];
  if(isTraining()){board=trainingBoard();trainingMade=false;trainingBlasted=false;easyStartHint()}
  else{board=makeBoard();render();showStatus('Đã xáo bảng kẹo!')}
  update();beep(500)
 };
 function reset(){
- if(busy)return;run++;score=0;movesLeft=isTraining()?EASY_MOVES:MAX_MOVES;shuffles=1;ended=false;drag=null;guide=null;sel=null;trainingMade=false;trainingBlasted=false;
+ if(busy)return;run++;score=0;movesLeft=isTraining()?EASY_MOVES:MAX_MOVES;shuffles=1;ended=false;slides=[];drag=null;guide=null;sel=null;trainingMade=false;trainingBlasted=false;
  board=isTraining()?trainingBoard():makeBoard();rail(null);clearTimeout(comboTimer);$('combo').classList.remove('show');
  if(isTraining())easyStartHint();else{render();showStatus('Kéo ngang hoặc dọc để tạo chuỗi kẹo!')}
  update()
 }
-function changeMode(mode){if(busy||gameMode===mode)return;gameMode=mode;reset()}
+function changeMode(mode){
+ if(busy||gameMode===mode)return;
+ const go=()=>{gameMode=mode;reset()},started=!ended&&movesLeft<(isTraining()?EASY_MOVES:MAX_MOVES);
+ if(!started){go();return}
+ openModal('Đổi màn chơi?','Ván đang chơi sẽ kết thúc và không được lưu lại.','⇄',{label:'Đổi màn',fn:go},'Ở lại');
+}
 $('modeEasy').onclick=()=>changeMode('easy');
 $('modeRainbow').onclick=()=>changeMode('rainbow');
 $('modeClassic').onclick=()=>changeMode('classic');
