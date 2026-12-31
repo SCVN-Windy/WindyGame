@@ -6,12 +6,12 @@ Tiếp tục phát triển một game match-3 chủ đề kẹo có nhận diệ
 
 ### Chạy hiện tại
 - Mở `Sugar_Loop.html` bằng trình duyệt hiện đại để chơi offline; không cần cài đặt, mạng hay backend.
-- Mã nguồn có thể chỉnh sửa: mở `src/index.html` với `style.css` và `game.js` để cùng thư mục.
+- Mã nguồn có thể chỉnh sửa: mở `src/index.html` với `style.css`, `candy-art.js` và `game.js` để cùng thư mục.
 - Sau khi sửa src, chạy `python3 build.py` để cập nhật HTML độc lập.
 - Có Node.js: chạy `node tests/game.test.js` để kiểm tra logic.
 
 ### Quy tắc gameplay cần giữ
-- Bàn 7×7, 6 loại kẹo được vẽ bằng Canvas (màu hồng, vàng, xanh mint, xanh dương, tím, cam).
+- Bàn 7×7, 6 loại kẹo dùng ảnh vẽ bằng Aria, nhúng trong `src/candy-art.js` (màu hồng, vàng, xanh lá, xanh dương, tím, cam); hình Canvas cũ là dự phòng khi ảnh chưa tải xong.
 - Chạm/giữ một viên rồi kéo theo trục ngang/dọc để dịch toàn bộ hàng hoặc cột. Khóa trục theo hướng kéo chủ đạo.
 - Kẹo đi khỏi mép xuất hiện ở mép đối diện (circular wrap); hỗ trợ kéo nhiều ô trong cùng một lần.
 - Khi thả, làm tròn khoảng trượt về số ô nguyên. Một thao tác làm thay đổi bố cục tính một lượt, bất kể số ô hoặc có match hay không. Trượt bằng một vòng đầy đủ không tính lượt.
@@ -33,6 +33,7 @@ Tiếp tục phát triển một game match-3 chủ đề kẹo có nhận diệ
 ### Kiến trúc source
 - `src/index.html`: HUD, mode selector, canvas, trạng thái, nút điều khiển, dialog, giải thích special.
 - `src/style.css`: theme tím đậm / mint, các thành phần giao diện, responsive.
+- `src/candy-art.js`: ảnh 6 viên kẹo, 3 dải kem đặc biệt và kẹo cầu vồng (WebP dạng data URI).
 - `src/game.js`: logic thuần và giao diện Canvas. Mã tile là số: màu = t % 6, power = floor(t / 6); -1 là ô trống. POWER NONE=0, H=1, V=2, ALL=3, CROSS=4.
 - Các hàm thuần xuất qua module.exports cho test: matches, matchRuns, planMatches, specialPlan, rotated, findMove, makeBoard, collapse, makeEasyBoard, makeRainbowBoard, findCrossMove, findRainbowMove, powerIndex.
 - planMatches gom các run giao nhau, tạo bonus nếu hợp lệ, mở rộng hits qua special cũ. collapse thực hiện gravity và kế hoạch animation.

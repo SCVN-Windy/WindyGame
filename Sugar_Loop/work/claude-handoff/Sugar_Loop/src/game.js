@@ -155,15 +155,34 @@ function shape(kind){
    for(let i=0;i<10;i++){let a=-Math.PI/2+i*Math.PI/5,rad=i%2===0?39:25;let x=rad*Math.cos(a),y=rad*Math.sin(a);let a2=a+Math.PI/5,rad2=i%2===0?25:39;let nx=rad2*Math.cos(a2),ny=rad2*Math.sin(a2);if(i===0)ctx.moveTo((x+nx)/2,(y+ny)/2);else ctx.quadraticCurveTo(x,y,(x+nx)/2,(y+ny)/2)}ctx.closePath()
  }
 }
+// Candy art from candy-art.js: sprites[power][color], pre-composed once with stripes and shadow. Vector art is the fallback until loaded.
+const sprites={};
+let rainbowSprite=null;
+function composeSprites(images,overlays){
+ const make=()=>{const k=document.createElement('canvas');k.width=k.height=200;return k};
+ for(const p of [POWER.NONE,POWER.H,POWER.V,POWER.CROSS])sprites[p]=images.map(im=>{
+  const k=make(),c=k.getContext('2d');c.drawImage(im,0,0);
+  if(p){c.shadowColor='#1a0d3a99';c.shadowBlur=7;c.shadowOffsetY=4;const size=p===POWER.CROSS?150:160,o=(200-size)/2;c.drawImage(overlays[p===POWER.H?0:p===POWER.V?1:2],o,o-3,size,size)}
+  const out=make(),o=out.getContext('2d');o.shadowColor='#09091fba';o.shadowBlur=10;o.shadowOffsetY=6;o.drawImage(k,0,0);return out;
+ });
+ rainbowSprite=make();const c=rainbowSprite.getContext('2d');c.shadowColor='#09091fba';c.shadowBlur=10;c.shadowOffsetY=6;c.drawImage(overlays[3],0,0);
+ // Side panel icons use the same art as the board.
+ for(const [cls,art] of [['horizontal',sprites[POWER.H][0]],['vertical',sprites[POWER.V][2]],['cross',sprites[POWER.CROSS][4]],['rainbow',rainbowSprite]]){
+  const el=document.querySelector('.bonus-candy.'+cls);el.textContent='';el.style.cssText='background:url('+art.toDataURL()+') center/38px no-repeat;box-shadow:none;border-radius:0';
+ }
+}
+Promise.all([...CANDY_ART,...POWER_ART].map(src=>{const im=new Image();im.src=src;return im.decode().then(()=>im)})).then(images=>{composeSprites(images.slice(0,TYPES),images.slice(TYPES));if(!busy&&!drag)render()}).catch(e=>console.error('Candy art failed to load',e));
 function candy(x,y,t,scale=1,alpha=1){
  if(t<0)return;let p=palette[color(t)],bonus=power(t);ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);ctx.globalAlpha=alpha;
  if(bonus===POWER.ALL){
+  if(rainbowSprite){ctx.drawImage(rainbowSprite,-50,-50,100,100);ctx.restore();return}
   ctx.shadowColor='#d7b9ff';ctx.shadowBlur=13;ctx.beginPath();ctx.arc(0,3,36,0,Math.PI*2);ctx.fillStyle='#241c55';ctx.fill();ctx.shadowBlur=0;
   for(let j=0;j<6;j++){ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,35,j*Math.PI/3,(j+1)*Math.PI/3);ctx.closePath();ctx.fillStyle=palette[j].base;ctx.fill()}
   let g=ctx.createRadialGradient(-10,-14,4,0,0,36);g.addColorStop(0,'#ffffffad');g.addColorStop(.5,'#ffffff10');g.addColorStop(1,'#1e124d60');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,35,0,7);ctx.fill();ctx.strokeStyle='#fff6d9';ctx.lineWidth=2.5;ctx.stroke();
   ctx.beginPath();ctx.arc(0,0,17,0,7);ctx.fillStyle='#fff8df';ctx.fill();ctx.fillStyle='#48306c';ctx.font='bold 24px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('✦',0,0);ctx.restore();return
  }
 
+ if(sprites[bonus])ctx.drawImage(sprites[bonus][color(t)],-50,-50,100,100);else{
  // The dark lower edge gives each crystal candy a solid, rounded profile.
  ctx.save();ctx.translate(0,7);ctx.shadowColor='#09091fba';ctx.shadowBlur=6;ctx.shadowOffsetY=4;shape(p.shape);ctx.fillStyle=p.dark;ctx.fill();ctx.restore();
  shape(p.shape);const g=ctx.createLinearGradient(-18,-35,22,36);g.addColorStop(0,p.light);g.addColorStop(.45,p.base);g.addColorStop(1,p.dark);ctx.fillStyle=g;ctx.fill();ctx.lineWidth=1.3;ctx.strokeStyle=p.light+'d0';ctx.stroke();
@@ -182,7 +201,8 @@ function candy(x,y,t,scale=1,alpha=1){
   ctx.restore();
  }
  ctx.restore();
- if(bonus){ctx.beginPath();ctx.arc(29,-29,11,0,7);ctx.fillStyle='#fff0a3';ctx.fill();ctx.strokeStyle='#8d5d31';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#63426b';ctx.font='bold 15px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(bonus===POWER.H?'↔':bonus===POWER.V?'↕':'+',29,-29)}
+ }
+ if(bonus&&!sprites[bonus]){ctx.beginPath();ctx.arc(29,-29,11,0,7);ctx.fillStyle='#fff0a3';ctx.fill();ctx.strokeStyle='#8d5d31';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#63426b';ctx.font='bold 15px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(bonus===POWER.H?'↔':bonus===POWER.V?'↕':'+',29,-29)}
  ctx.restore();
 }
 function base(){
